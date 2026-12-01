@@ -6,6 +6,11 @@ import { DevFestEvent } from '../../models/event.model';
 
 interface CreateEventForm extends Omit<DevFestEvent, 'id'> {}
 
+function currentLocalDateTime(): string {
+  const now = new Date();
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 @Component({
   selector: 'app-create-event',
   imports: [FormField],
@@ -99,10 +104,25 @@ interface CreateEventForm extends Omit<DevFestEvent, 'id'> {}
           <button type="button" (click)="addSpeaker()" class="secondary-action">Add speaker</button>
         </fieldset>
 
+        @if (saveStatus() === 'error') {
+          <p class="form-error" role="alert">Couldn’t create the event. Please try again.</p>
+        }
+
         <div class="form-actions">
-          <button type="button" class="secondary-action">Cancel</button>
-          <button type="submit" [disabled]="form().invalid()" class="primary-action">
-            Create event
+          <button
+            type="button"
+            class="secondary-action"
+            [disabled]="saveStatus() === 'saving'"
+            (click)="cancel()"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            [disabled]="form().invalid() || saveStatus() === 'saving'"
+            class="primary-action"
+          >
+            {{ saveStatus() === 'saving' ? 'Creating…' : 'Create event' }}
           </button>
         </div>
       </form>
@@ -112,11 +132,12 @@ interface CreateEventForm extends Omit<DevFestEvent, 'id'> {}
 export class CreateEvent {
   private readonly eventService = inject(EventsService);
   private readonly router = inject(Router);
+  protected readonly saveStatus = signal<'idle' | 'saving' | 'error'>('idle');
 
   readonly eventData = signal<CreateEventForm>({
     title: '',
     description: '',
-    date: new Date().toISOString().slice(0, 16),
+    date: currentLocalDateTime(),
     location: '',
     speakers: [],
     image: '/images/event4.png',
@@ -146,18 +167,24 @@ export class CreateEvent {
     }));
   }
 
+  cancel() {
+    void this.router.navigate(['/']);
+  }
+
   onSubmit(event: SubmitEvent) {
     event.preventDefault();
-    if (this.form().invalid()) return;
+    if (this.form().invalid() || this.saveStatus() === 'saving') return;
 
-    const payload = this.eventData();
+    const data = this.eventData();
+    const payload = { ...data, date: new Date(data.date).toISOString() };
+    this.saveStatus.set('saving');
 
     this.eventService.createEvent(payload).subscribe({
       next: () => {
         alert('Event Created!');
-        this.router.navigate(['/']);
+        void this.router.navigate(['/']);
       },
-      error: (err) => console.error(err),
+      error: () => this.saveStatus.set('error'),
     });
   }
 }

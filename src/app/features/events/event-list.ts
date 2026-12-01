@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { CartStore } from '../../core/cart.store';
 import { EventsService } from '../../core/events.service';
 import { EventCard } from './event-card';
 import { SearchBar } from './search-bar';
@@ -41,10 +42,12 @@ import { SearchBar } from './search-bar';
             @for (event of events.value(); track event.id) {
               <li>
                 <app-event-card
+                  [trackingId]="'event_card_' + event.id"
                   [id]="event.id"
                   [title]="event.title"
                   [date]="event.date"
                   [image]="event.image"
+                  [priority]="$first"
                   (delete)="deleteEvent(event.id)"
                 />
               </li>
@@ -63,6 +66,7 @@ export class EventList {
   readonly console = console;
   searchQuery = signal<string>('');
   private eventsService = inject(EventsService);
+  private readonly cartStore = inject(CartStore);
 
   events = this.eventsService.getEventsResource(this.searchQuery);
   deleteEvent(id: string) {
@@ -71,6 +75,7 @@ export class EventList {
     this.eventsService.deleteEvent(id).subscribe({
       next: () => {
         this.events.reload();
+        this.cartStore.load();
       },
       error: (err) => {
         console.error('Delete failed', err);

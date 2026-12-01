@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { CartService } from '../core/cart.service';
+import { CartStore } from '../core/cart.store';
 
 @Component({
   selector: 'app-header',
@@ -37,7 +37,7 @@ import { CartService } from '../core/cart.service';
           </a>
           <div class="ticket-slot">
             <button type="button" class="tickets-glass" (pointermove)="moveTicketGlass($event)">
-              <span class="tickets-glass-face">Tickets: {{ cartService.count() }}</span>
+              <span class="tickets-glass-face">Tickets: {{ cartStore.count() }}</span>
             </button>
           </div>
         </nav>
@@ -46,7 +46,7 @@ import { CartService } from '../core/cart.service';
   `,
 })
 export class Header {
-  readonly cartService = inject(CartService);
+  readonly cartStore = inject(CartStore);
 
   moveTicketGlass(event: PointerEvent) {
     if (event.pointerType !== 'mouse') return;
@@ -58,5 +58,7 @@ export class Header {
 
     button.style.setProperty('--tickets-drift-x', `${offsetX * -0.08}px`);
     button.style.setProperty('--tickets-drift-y', `${offsetY * -0.08}px`);
+
+
   }
 }

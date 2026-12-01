@@ -3,31 +3,16 @@
   block-size: 100%;
 }
 
-.event-card {
-  display: flex;
-  block-size: 100%;
-  flex-direction: column;
-}
-
 .event-card-image {
   min-block-size: 10rem;
   aspect-ratio: 2.35;
   background: #19294c;
 }
 
-.event-card-image img {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-
 .event-card-body {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 0.75rem;
-  padding: clamp(1.125rem, 2.25vw, 1.625rem);
 }
 
 .event-card-meta {
@@ -54,7 +39,6 @@
 }
 
 .event-card-title {
-  margin-block-end: 0.5rem;
   color: var(--ink);
   font-size: clamp(1.25rem, 1.125rem + 0.55vw, 1.625rem);
   font-weight: 750;
@@ -69,9 +53,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.25rem 0.625rem;
-  margin-block-start: auto;
-  padding-block-start: 0.5rem;
-  border-block-start: 1px solid var(--line);
 }
 
 .card-management {

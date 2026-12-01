@@ -14,7 +14,7 @@ export class EventsService {
   getEventsResource(query: Signal<string>) {
     return httpResource<DevFestEvent[]>(() => {
       const q = query();
-      return q ? `${this.apiUrl}?q=${q}` : this.apiUrl;
+      return { url: this.apiUrl, params: q ? { q } : undefined };
     });
   }
 

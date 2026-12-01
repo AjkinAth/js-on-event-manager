@@ -26,10 +26,17 @@
               }
             ],
             "styles": ["src/styles.css"],
-            "polyfills": ["zone.js"]
+            "server": "src/main.server.ts",
+            "outputMode": "server",
+            "ssr": {
+              "entry": "src/server.netlify.ts"
+            }
           },
           "configurations": {
             "production": {
+              "ssr": {
+                "entry": "scripts/serve-ssr.mjs"
+              },
               "budgets": [
                 {
                   "type": "initial",
@@ -45,9 +52,17 @@
               "outputHashing": "all"
             },
             "development": {
+              "ssr": {
+                "entry": "src/server.ts"
+              },
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "netlify": {
+              "ssr": {
+                "entry": "src/server.netlify.ts"
+              }
             }
           },
           "defaultConfiguration": "production"
@@ -68,7 +83,10 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runnerConfig": "vitest.config.ts"
+          }
         }
       }
     }

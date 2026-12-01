@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build"
+  command = "npm run build -- --configuration production,netlify"
   publish = "dist/devfest-manager/browser"
   functions = "netlify/functions"
 
@@ -15,5 +15,5 @@
 
 [[redirects]]
   from = "/*"
-  to = "/index.html"
+  to = "/index.csr.html"
   status = 200

@@ -35,10 +35,8 @@
 }
 
 .detail-cover {
-  display: block;
   inline-size: 100%;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
   border-radius: var(--radius-panel);
   background: #19294c;
   box-shadow: var(--panel-shadow);

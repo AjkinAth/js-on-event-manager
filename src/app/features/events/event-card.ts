@@ -1,18 +1,27 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ClickLogger } from '../../shared/directives/click-logger';
+import { UiCard } from '../../shared/ui-card';
+import { EventCover } from './event-cover';
 
 @Component({
   selector: 'app-event-card',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, EventCover, UiCard],
+  hostDirectives: [{
+    directive: ClickLogger,
+    inputs:['eventName: trackingId'],
+  }],
   styleUrl: './event-card.css',
   template: `
-    <article
-      class="event-card event-card-glow bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300"
-    >
-      <div class="event-card-image">
-        <img [src]="image()" alt="" />
-      </div>
+    <app-ui-card class="event-card-glow">
+      <app-event-cover
+        card-header
+        class="event-card-image"
+        [src]="image()"
+        sizes="(max-width: 47rem) 92vw, (max-width: 72rem) 46vw, 25rem"
+        [priority]="priority()"
+      />
 
       <div class="event-card-body">
         <div class="event-card-meta">
@@ -37,41 +46,42 @@ import { RouterLink } from '@angular/router';
         </div>
 
         <h3 class="event-card-title">{{ title() }}</h3>
-
-        <div class="event-card-actions">
-          <div class="card-management">
-            <button
-              type="button"
-              class="card-control card-like"
-              [attr.aria-pressed]="isFavorite()"
-              (click)="toggleFavorite()"
-            >
-              <span aria-hidden="true">{{ isFavorite() ? '♥' : '♡' }}</span>
-              Like
-            </button>
-            <button type="button" class="card-control card-remove" (click)="removeEvent()">
-              Remove
-            </button>
-          </div>
-
-          <a
-            [routerLink]="['/event', id()]"
-            [attr.aria-label]="'View details for ' + title()"
-            class="card-details"
-          >
-            View details
-          </a>
-        </div>
       </div>
-    </article>
+
+      <div card-footer class="event-card-actions">
+        <div class="card-management">
+          <button
+            type="button"
+            class="card-control card-like"
+            [attr.aria-pressed]="isFavorite()"
+            (click)="toggleFavorite()"
+          >
+            <span aria-hidden="true">{{ isFavorite() ? '♥' : '♡' }}</span>
+            Like
+          </button>
+          <button type="button" class="card-control card-remove" (click)="removeEvent()">
+            Remove
+          </button>
+        </div>
+
+        <a
+          [routerLink]="['/event', id()]"
+          [attr.aria-label]="'View details for ' + title()"
+          class="card-details"
+        >
+          View details
+        </a>
+      </div>
+    </app-ui-card>
   `,
 })
 export class EventCard {
   title = input.required<string>();
   image = input.required<string>();
+  priority = input(false);
   date = input<string>();
   delete = output<void>();
-  initialLike = input<boolean>(true);
+  initialLike = input<boolean>(false);
   isFavorite = linkedSignal<boolean>(() => this.initialLike());
   readonly id = input.required<string>();
 
